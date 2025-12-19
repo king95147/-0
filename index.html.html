@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>輔大校慶：可愛嘉年華 (含音樂)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            /* Cute Macaron Palette */
+            --pop-pink: #FF9AA2;
+            --pop-yellow: #FFDAC1;
+            --pop-mint: #B5EAD7;
+            --pop-blue: #C7CEEA;
+            --pop-purple: #e0c3fc;
+            --dark-text: #4a4a4a;
+            --bg-cream: #FFFDF5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: var(--pop-blue);
+            background-image: radial-gradient(#ffffff 20%, transparent 20%), radial-gradient(#ffffff 20%, transparent 20%);
+            background-position: 0 0, 50px 50px;
+            background-size: 100px 100px;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--dark-text);
+            padding-bottom: 100px; /* Space for music player */
+        }
+
+        /* --- UI Controls --- */
+        .nav-bar {
+            background: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            border: 2px solid var(--dark-text);
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 3px 3px 0px var(--dark-text);
+        }
+
+        .nav-btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0px var(--dark-text); }
+        .nav-btn:active { transform: translate(0px, 0px); box-shadow: 0px 0px 0px var(--dark-text); }
+        
+        .nav-btn.active {
+            background: var(--pop-pink);
+            color: white;
+            border-color: var(--dark-text);
+        }
+
+        /* --- Slide Container --- */
+        .slide-stage {
+            width: 100%;
+            max-width: 1000px;
+            aspect-ratio: 16/9;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .slide {
+            width: 100%;
+            height: 100%;
+            background: var(--bg-cream);
+            border-radius: 30px;
+            border: 4px solid var(--dark-text);
+            box-shadow: 15px 15px 0px rgba(0,0,0,0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none;
+            overflow: hidden;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .slide.active { display: block; }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8) rotate(-2deg); }
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* --- Common Cute Elements --- */
+        .sticker-img {
+            border: 4px solid white;
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.15);
+            cursor: pointer;
+            object-fit: cover;
+            transition: transform 0.3s;
+            position: relative;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            overflow: hidden;
+        }
+        
+        .sticker-img:hover { transform: scale(1.05) rotate(2deg); }
+
+        .sticker-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0; 
+            transition: opacity 0.3s;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .sticker-img.loaded img { opacity: 1; }
+        .sticker-img.loaded .placeholder { opacity: 0; }
+
+        .sticker-img input { display: none; }
+
+        .placeholder {
+            z-index: 0;
+            text-align: center;
+            transition: opacity 0.3s;
+        }
+
+        .bubble-text {
+            background: white;
+            border: 3px solid var(--dark-text);
+            border-radius: 20px;
+            padding: 10px 20px;
+            display: inline-block;
+            box-shadow: 4px 4px 0px var(--pop-mint);
+        }
+
+        h1, h2 { margin: 0; font-weight: 900; }
+        p { margin-top: 10px; line-height: 1.6; }
+
+        /* --- Slide Styles (Intro, Food, Concert, Wall) --- */
+        .layout-intro {
+            background: var(--pop-yellow);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+        .layout-intro::before {
+            content: '';
+            position: absolute;
+            width: 100%; height: 100%;
+            background-image: radial-gradient(var(--pop-pink) 15%, transparent 16%);
+            background-size: 30px 30px;
+            opacity: 0.3;
+        }
+        .intro-content {
+            z-index: 2;
+            background: white;
+            padding: 40px 60px;
+            border-radius: 40px;
+            border: 4px solid var(--dark-text);
+            box-shadow: 10px 10px 0px var(--pop-pink);
+            transform: rotate(-3deg);
+        }
+        .intro-title {
+            font-size: 64px;
+            color: var(--dark-text);
+            text-shadow: 3px 3px 0px var(--pop-mint);
+            margin-bottom: 20px;
+        }
+        .intro-img {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: -80px auto 20px auto;
+            border: 4px solid var(--dark-text);
+            background: #fff;
+        }
+
+        .layout-food {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 40px;
+            gap: 30px;
+            background: var(--bg-cream);
+        }
+        .food-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .food-text h2 {
+            font-size: 48px;
+            color: var(--pop-pink);
+            margin-bottom: 20px;
+            transform: rotate(-2deg);
+        }
+        .food-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 15px;
+        }
+        .food-item {
+            border-radius: 20px;
+            border: 3px solid var(--dark-text);
+            background: white;
+        }
+        .food-badge {
+            display: inline-block;
+            background: var(--pop-mint);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border: 2px solid var(--dark-text);
+        }
+
+        .layout-concert {
+            height: 100%;
+            background: #2a2a2a; 
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+        .concert-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .concert-header h2 {
+            font-size: 56px;
+            color: var(--pop-yellow);
+            text-shadow: 0 0 10px var(--pop-pink);
+        }
+        .singer-stage {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .singer-card {
+            width: 30%;
+            height: 80%;
+            background: var(--pop-purple);
+            border-radius: 100px 100px 0 0; 
+            border: 4px solid var(--pop-mint);
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+        .singer-card:hover { margin-bottom: 20px; }
+        .singer-card:nth-child(2) { height: 90%; background: var(--pop-pink); z-index: 2; }
+        
+        .note-icon {
+            position: absolute;
+            font-size: 40px;
+            color: var(--pop-yellow);
+            animation: float 2s infinite ease-in-out;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+
+        .layout-wall {
+            height: 100%;
+            background-color: var(--pop-mint);
+            background-image: linear-gradient(45deg, #ffffff 25%, transparent 25%, transparent 75%, #ffffff 75%, #ffffff), 
+            linear-gradient(45deg, #ffffff 25%, transparent 25%, transparent 75%, #ffffff 75%, #ffffff);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            opacity: 1;
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .polaroid-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+        .polaroid {
+            background: white;
+            padding: 15px 15px 50px 15px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+            transform: rotate(-5deg);
+            width: 250px;
+            height: 320px;
+            text-align: center;
+            font-family: 'Caveat', cursive;
+        }
+        .polaroid:nth-child(2) { transform: rotate(3deg); z-index: 5; }
+        .polaroid:nth-child(3) { transform: rotate(-4deg); }
+        .polaroid-img {
+            width: 100%;
+            height: 220px;
+            background: #eee;
+            border: 1px solid #ddd;
+            overflow: hidden;
+        }
+        .tape {
+            width: 100px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.5);
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* --- 🎵 Music Player Widget --- */
+        .music-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            border: 4px solid var(--dark-text);
+            border-radius: 50px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: 0.3s;
+        }
+        .music-widget:hover {
+            transform: translateY(-5px);
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.2);
+        }
+        
+        .vinyl-record {
+            width: 50px;
+            height: 50px;
+            background: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--pop-yellow);
+            border: 2px solid var(--dark-text);
+            position: relative;
+        }
+        .vinyl-record::after {
+            content: '';
+            width: 15px;
+            height: 15px;
+            background: var(--pop-pink);
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        /* Animation Class for Rotation */
+        .rotating {
+            animation: spin 4s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .music-controls button {
+            background: var(--pop-mint);
+            border: 2px solid var(--dark-text);
+            border-radius: 15px;
+            padding: 5px 15px;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            font-weight: 900;
+            cursor: pointer;
+            color: var(--dark-text);
+            transition: 0.2s;
+        }
+        .music-controls button:hover {
+            background: var(--pop-pink);
+            color: white;
+        }
+
+        #play-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav-bar">
+        <button class="nav-btn active" onclick="switchSlide(1)">1. 歡樂封面</button>
+        <button class="nav-btn" onclick="switchSlide(2)">2. 吃貨天堂</button>
+        <button class="nav-btn" onclick="switchSlide(3)">3. 巨星演唱會</button>
+        <button class="nav-btn" onclick="switchSlide(4)">4. 拍立得回憶</button>
+    </div>
+
+    <div class="slide-stage">
+        
+        <!-- Slide 1: Intro -->
+        <div class="slide active" id="slide-1">
+            <div class="layout-intro">
+                <div class="intro-content">
+                    <div class="sticker-img intro-img" onclick="triggerUpload(this)">
+                        <img src="cover.jpg" alt="Cover" onload="imgLoaded(this)">
+                        <div class="placeholder"><i class="fa-solid fa-camera fa-2x"></i><br>請放入<br>cover.jpg</div>
+                        <input type="file" accept="image/*" onchange="previewImage(this)">
+                    </div>
+                    <h1 class="intro-title" contenteditable="true">輔大校慶<br>Party Time!</h1>
+                    <div class="bubble-text" contenteditable="true">
+                        <i class="fa-solid fa-calendar-days"></i> 12月8日 全校嗨起來
+                    </div>
+                </div>
+                <i class="fa-solid fa-star note-icon" style="top: 10%; left: 10%; color: var(--pop-pink);"></i>
+                <i class="fa-solid fa-heart note-icon" style="bottom: 20%; right: 10%; color: var(--pop-blue);"></i>
+            </div>
+        </div>
+
+        <!-- Slide 2: Food Stalls -->
+        <div class="slide" id="slide-2">
+            <div class="layout-food">
+                <div class="food-text">
+                    <div class="food-badge">#排隊美食</div>
+                    <h2 contenteditable="true">園遊會<br>吃飽飽攻略</h2>
+                    <p contenteditable="true" style="font-size: 20px;">
+                        鬆餅、冰淇淋、各系特調飲料...<br>
+                        準備好你的胃，<br>
+                        從利瑪竇大樓吃到中美堂！
+                    </p>
+                    <div style="margin-top: 20px; font-size: 40px;">
+                        🍔 🍦 🥤 🌭
+                    </div>
+                </div>
+                <div class="food-grid">
+                    <div class="sticker-img food-item" onclick="triggerUpload(this)">
+                        <img src="food_1.jpg" onload="imgLoaded(this)">
+                        <div class="placeholder">請放入<br>food_1.jpg</div>
+                        <input type="file" onchange="previewImage(this)">
+                    </div>
+                    <div class="sticker-img food-item" onclick="triggerUpload(this)">
+                        <img src="food_2.jpg" onload="imgLoaded(this)">
+                        <div class="placeholder">請放入<br>food_2.jpg</div>
+                        <input type="file" onchange="previewImage(this)">
+                    </div>
+                    <div class="sticker-img food-item" onclick="triggerUpload(this)">
+                        <img src="food_3.jpg" onload="imgLoaded(this)">
+                        <div class="placeholder">請放入<br>food_3.jpg</div>
+                        <input type="file" onchange="previewImage(this)">
+                    </div>
+                    <div class="sticker-img food-item" onclick="triggerUpload(this)">
+                        <img src="food_4.jpg" onload="imgLoaded(this)">
+                        <div class="placeholder">請放入<br>food_4.jpg</div>
+                        <input type="file" onchange="previewImage(this)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Concert -->
+        <div class="slide" id="slide-3">
+            <div class="layout-concert">
+                <div class="concert-header">
+                    <h2 contenteditable="true">校慶演唱會 LIVE</h2>
+                    <p style="color: var(--pop-mint); font-size: 24px;" contenteditable="true">
+                        超強卡司 x 尖叫聲不斷
+                    </p>
+                </div>
+                <div class="singer-stage">
+                    <div class="sticker-img singer-card" onclick="triggerUpload(this)">
+                        <img src="singer_1.jpg" onload="imgLoaded(this)">
+                        <div class="placeholder" style="color:white">請放入<br>singer_1.jpg</div>
+                        <input type="file" onchange="previewImage(this)">
+                    </div>
+                    <div class="sticker-img singer-card" onclick="triggerUpload(this)">
+                        <img src="singer_2.jpg" onload="imgLoaded(this)">
+                        <div class="placeholder" style="color:white">請放入<br>singer_2.jpg</div>
+                        <input type="file" onchange="previewImage(this)">
+                    </div>
+                    <div class="sticker-img singer-card" onclick="triggerUpload(this)">
+                        <img src="singer_3.jpg" onload="imgLoaded(this)">
+                        <div class="placeholder" style="color:white">請放入<br>singer_3.jpg</div>
+                        <input type="file" onchange="previewImage(this)">
+                    </div>
+                </div>
+                <i class="fa-solid fa-music note-icon" style="top: 20%; left: 10%;"></i>
+                <i class="fa-solid fa-microphone-lines note-icon" style="top: 30%; right: 15%;"></i>
+            </div>
+        </div>
+
+        <!-- Slide 4: Polaroid Wall -->
+        <div class="slide" id="slide-4">
+            <div class="layout-wall">
+                <div class="polaroid-container">
+                    <div class="polaroid">
+                        <div class="tape"></div>
+                        <div class="polaroid-img sticker-img" onclick="triggerUpload(this)">
+                            <img src="photo_1.jpg" onload="imgLoaded(this)">
+                            <div class="placeholder">請放入<br>photo_1.jpg</div>
+                            <input type="file" onchange="previewImage(this)">
+                        </div>
+                        <p contenteditable="true">好朋友！</p>
+                    </div>
+                    <div class="polaroid">
+                        <div class="tape" style="background:rgba(255,200,200,0.5)"></div>
+                        <div class="polaroid-img sticker-img" onclick="triggerUpload(this)">
+                            <img src="photo_2.jpg" onload="imgLoaded(this)">
+                            <div class="placeholder">請放入<br>photo_2.jpg</div>
+                            <input type="file" onchange="previewImage(this)">
+                        </div>
+                        <p contenteditable="true">超好玩！</p>
+                    </div>
+                    <div class="polaroid">
+                        <div class="tape"></div>
+                        <div class="polaroid-img sticker-img" onclick="triggerUpload(this)">
+                            <img src="photo_3.jpg" onload="imgLoaded(this)">
+                            <div class="placeholder">請放入<br>photo_3.jpg</div>
+                            <input type="file" onchange="previewImage(this)">
+                        </div>
+                        <p contenteditable="true">明年見～</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 🎵 Music Player Structure -->
+    <div class="music-widget">
+        <div class="vinyl-record" id="record-anim">
+            <i class="fa-solid fa-music"></i>
+        </div>
+        <div class="music-controls">
+            <button onclick="triggerMusicUpload()">
+                <i class="fa-solid fa-file-audio"></i> 🎵 選擇音樂
+            </button>
+            <button onclick="toggleMusic()" id="play-btn" disabled>
+                <i class="fa-solid fa-play"></i>
+            </button>
+        </div>
+        <!-- Hidden Audio Element -->
+        <audio id="bg-music" loop></audio>
+        <!-- Hidden File Input -->
+        <input type="file" id="music-upload" accept="audio/*" style="display:none" onchange="loadMusic(this)">
+    </div>
+
+    <script>
+        // Slide Logic
+        function switchSlide(num) {
+            document.querySelectorAll('.slide').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(`slide-${num}`).classList.add('active');
+            document.querySelectorAll('.nav-btn')[num-1].classList.add('active');
+        }
+
+        // Image Upload Logic
+        function triggerUpload(el) {
+            el.querySelector('input').click();
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const container = input.parentElement;
+                    const img = container.querySelector('img');
+                    img.src = e.target.result;
+                    imgLoaded(img);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function imgLoaded(imgElement) {
+            imgElement.parentElement.classList.add('loaded');
+        }
+
+        // 🎵 Music Player Logic
+        const audioEl = document.getElementById('bg-music');
+        const playBtn = document.getElementById('play-btn');
+        const recordAnim = document.getElementById('record-anim');
+        const musicInput = document.getElementById('music-upload');
+
+        function triggerMusicUpload() {
+            musicInput.click();
+        }
+
+        function loadMusic(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const fileURL = URL.createObjectURL(file);
+                audioEl.src = fileURL;
+                
+                // Enable play button and auto play
+                playBtn.disabled = false;
+                audioEl.play().then(() => {
+                    updatePlayState(true);
+                }).catch(e => {
+                    console.log("Auto-play blocked, waiting for click");
+                    updatePlayState(false);
+                });
+            }
+        }
+
+        function toggleMusic() {
+            if (audioEl.paused) {
+                audioEl.play();
+                updatePlayState(true);
+            } else {
+                audioEl.pause();
+                updatePlayState(false);
+            }
+        }
+
+        function updatePlayState(isPlaying) {
+            if (isPlaying) {
+                playBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                recordAnim.classList.add('rotating');
+            } else {
+                playBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                recordAnim.classList.remove('rotating');
+            }
+        }
+    </script>
+</body>
+</html>
